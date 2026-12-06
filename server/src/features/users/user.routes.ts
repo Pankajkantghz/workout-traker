@@ -1,7 +1,6 @@
 import { Router, Request, Response } from "express";
 
-const router = Router();
-
+const router: ReturnType<typeof Router> = Router();
 // GET /api/users
 router.get("/", (_req: Request, res: Response) => {
   res.status(200).json({

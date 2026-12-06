@@ -38,3 +38,10 @@ coverage/
 .Trashes
 ehthumbs.db
 Thumbs.db 
+#klk
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+pnpm-lock.yaml

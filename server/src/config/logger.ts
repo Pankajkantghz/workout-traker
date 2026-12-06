@@ -1,9 +1,12 @@
 import pino from "pino";
 import { config } from "./index";
 
+const isProduction = config.env === "production";
+
 export const logger = pino({
-  level: process.env.LOG_LEVEL ?? (config.isProduction ? "info" : "debug"),
-  transport: !config.isProduction
+  level: process.env.LOG_LEVEL ?? (isProduction ? "info" : "debug"),
+
+  transport: !isProduction
     ? {
         target: "pino-pretty",
         options: {
