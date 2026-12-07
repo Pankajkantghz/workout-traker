@@ -1,0 +1,128 @@
+Project workout_tracker {
+  database_type: 'PostgreSQL'
+}
+
+// ENUMS
+
+Enum exercise_category {
+  STRENGTH
+  CARDIO
+  FLEXIBILITY
+}
+
+Enum muscle_group {
+  CHEST
+  BACK
+  LEGS
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  FOREARMS
+  CORE
+  FULL_BODY
+  OTHER
+}
+
+Enum workout_status {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+// USERS
+
+Table users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  password_hash text [not null]
+  token_version integer [not null, default: 0]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+// REFRESH TOKENS
+
+Table refresh_tokens {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  token_hash text [not null, unique]
+  family_id uuid [not null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    user_id [name: 'idx_refresh_tokens_user_id']
+    family_id [name: 'idx_refresh_tokens_family_id']
+    expires_at [name: 'idx_refresh_tokens_expires_at']
+  }
+
+  Note: 'Only one unrevoked token per family. Enforced using a partial unique index in SQL.'
+}
+
+// EXERCISES
+
+Table exercises {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(100) [not null, unique]
+  description text [not null]
+  category exercise_category [not null]
+  muscle_group muscle_group [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    category [name: 'idx_exercises_category']
+    muscle_group [name: 'idx_exercises_muscle_group']
+  }
+}
+
+// WORKOUTS
+
+Table workouts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  title varchar(150) [not null]
+  scheduled_at timestamptz [not null]
+  status workout_status [not null, default: 'PENDING']
+  comments text
+  completed_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, status, scheduled_at) [name: 'idx_workouts_user_status_scheduled']
+  }
+
+  Note: 'Completed workouts require completed_at. Reports use a partial completion index.'
+}
+
+// WORKOUT EXERCISES
+
+Table workout_exercises {
+  id uuid [pk, default: `gen_random_uuid()`]
+  workout_id uuid [not null]
+  exercise_id uuid [not null]
+  sets integer [not null, note: 'Must be greater than zero']
+  reps integer [not null, note: 'Must be greater than zero']
+  weight_kg numeric(7,2) [not null, default: 0, note: 'Must be non-negative']
+  order_index integer [not null, note: 'Must be non-negative']
+  notes text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (workout_id, order_index) [unique]
+    exercise_id [name: 'idx_workout_exercises_exercise_id']
+  }
+}
+
+// RELATIONSHIPS
+
+Ref: refresh_tokens.user_id > users.id [delete: cascade]
+
+Ref: workouts.user_id > users.id [delete: cascade]
+
+Ref: workout_exercises.workout_id > workouts.id [delete: cascade]
+
+Ref: workout_exercises.exercise_id > exercises.id [delete: restrict]
