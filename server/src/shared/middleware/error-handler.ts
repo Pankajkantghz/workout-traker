@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import { isHttpError } from "http-errors";
 import { logger } from "../../config/logger";
+import { sendError } from "../utils/api-response";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) {
@@ -9,17 +10,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   }
 
   if (isHttpError(err) && err.expose) {
-    res.status(err.statusCode).json({
-      success: false,
-      message: err.message,
-    });
+    sendError(res, err.statusCode, err.message);
     return;
   }
 
   logger.error({ err }, "Unexpected application error");
 
-  res.status(500).json({
-    success: false,
-    message: "Internal server error",
-  });
+  sendError(res, 500, "Internal server error");
 };

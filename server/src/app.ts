@@ -8,6 +8,7 @@ import { config } from "./config";
 import helmet from "helmet";
 import cors from "cors";
 import { apiRateLimiter } from "./shared/middleware/rate-limiter";
+import { sendSuccess } from "./shared/utils/api-response";
 const app: Express = express();
 
 // Request logging
@@ -19,7 +20,6 @@ app.use(
     },
   }),
 );
-
 
 // Security middleware
 app.disable("x-powered-by");
@@ -37,18 +37,13 @@ app.use(
 // Request parsing
 app.use(express.json({ limit: "100kb" }));
 
-
 // Health check
 app.get(`${config.apiPrefix}/health`, (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Workout Tracker API is healthy",
-  });
+  sendSuccess(res, 200, "Workout Tracker API is healthy");
 });
 
 // API rate limiting
 app.use(config.apiPrefix, apiRateLimiter);
-
 
 // Feature routes
 
