@@ -7,6 +7,7 @@ import { errorHandler } from "./shared/middleware/error-handler";
 import { config } from "./config";
 import helmet from "helmet";
 import cors from "cors";
+import { apiRateLimiter } from "./shared/middleware/rate-limiter";
 const app: Express = express();
 
 // Request logging
@@ -44,6 +45,10 @@ app.get(`${config.apiPrefix}/health`, (_req, res) => {
     message: "Workout Tracker API is healthy",
   });
 });
+
+// API rate limiting
+app.use(config.apiPrefix, apiRateLimiter);
+
 
 // Feature routes
 
