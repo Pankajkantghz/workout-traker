@@ -5,7 +5,8 @@ import createHttpError from "http-errors";
 import { logger } from "./config/logger";
 import { errorHandler } from "./shared/middleware/error-handler";
 import { config } from "./config";
-
+import helmet from "helmet";
+import cors from "cors";
 const app: Express = express();
 
 // Request logging
@@ -18,8 +19,23 @@ app.use(
   }),
 );
 
+
+// Security middleware
+app.disable("x-powered-by");
+
+app.use(helmet());
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
+
 // Request parsing
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
+
 
 // Health check
 app.get(`${config.apiPrefix}/health`, (_req, res) => {
