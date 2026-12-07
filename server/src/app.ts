@@ -4,6 +4,7 @@ import createHttpError from "http-errors";
 
 import { logger } from "./config/logger";
 import { errorHandler } from "./shared/middleware/error-handler";
+import { config } from "./config";
 
 const app: Express = express();
 
@@ -12,7 +13,7 @@ app.use(
   pinoHttp({
     logger,
     autoLogging: {
-      ignore: (req) => req.url === "/health",
+      ignore: (req) => req.url === `${config.apiPrefix}/health`,
     },
   }),
 );
@@ -21,7 +22,7 @@ app.use(
 app.use(express.json());
 
 // Health check
-app.get("/health", (_req, res) => {
+app.get(`${config.apiPrefix}/health`, (_req, res) => {
   res.status(200).json({
     success: true,
     message: "Workout Tracker API is healthy",
