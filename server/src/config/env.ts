@@ -2,9 +2,7 @@ import dotenv from "dotenv";
 import { z } from "zod";
 
 dotenv.config({
-  path: process.env.NODE_ENV === "test"
-    ? ".env.test"
-    : ".env",
+  path: process.env.NODE_ENV === "test" ? ".env.test" : ".env",
 });
 
 const envSchema = z.object({
@@ -17,6 +15,7 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
+  CORS_ORIGIN: z.url(),
 });
 
 export const env = envSchema.parse(process.env);

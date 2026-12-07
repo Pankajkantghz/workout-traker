@@ -13,6 +13,7 @@ const _config = {
   env: env.NODE_ENV,
   apiPrefix: env.API_PREFIX,
   logLevel: env.LOG_LEVEL,
+  corsOrigin: env.CORS_ORIGIN,
 };
 
 export const config = Object.freeze(_config);

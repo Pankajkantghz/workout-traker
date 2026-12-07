@@ -9,6 +9,8 @@ import helmet from "helmet";
 import cors from "cors";
 import { apiRateLimiter } from "./shared/middleware/rate-limiter";
 import { sendSuccess } from "./shared/utils/api-response";
+import swaggerUi from "swagger-ui-express";
+import { openApiSpec } from "./docs/openapi";
 const app: Express = express();
 
 // Request logging
@@ -28,7 +30,7 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: config.corsOrigin,
     methods: ["GET", "POST", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
@@ -40,6 +42,18 @@ app.use(express.json({ limit: "100kb" }));
 // Health check
 app.get(`${config.apiPrefix}/health`, (_req, res) => {
   sendSuccess(res, 200, "Workout Tracker API is healthy");
+});
+
+// API documentation
+app.use(
+  `${config.apiPrefix}/docs`,
+  swaggerUi.serve,
+  swaggerUi.setup(openApiSpec),
+);
+
+// Raw OpenAPI specification
+app.get(`${config.apiPrefix}/docs.json`, (_req, res) => {
+  res.json(openApiSpec);
 });
 
 // API rate limiting

@@ -21,12 +21,9 @@ describe("Security Middleware", () => {
   });
 
   it("should allow the frontend origin", async () => {
-    const response = await request(app)
-      .get(healthPath)
-      .set("Origin", "http://localhost:5173");
+    const response = await request(app).get(healthPath).set("Origin", config.corsOrigin);
 
-    expect(response.headers["access-control-allow-origin"])
-      .toBe("http://localhost:5173");
+    expect(response.headers["access-control-allow-origin"]).toBe(config.corsOrigin);
   });
 
   it("should not authorize an untrusted origin", async () => {
@@ -34,8 +31,9 @@ describe("Security Middleware", () => {
       .get(healthPath)
       .set("Origin", "https://untrusted.example.com");
 
-    expect(response.headers["access-control-allow-origin"])
-      .not.toBe("https://untrusted.example.com");
+    expect(response.headers["access-control-allow-origin"]).not.toBe(
+      "https://untrusted.example.com",
+    );
   });
 
   it("should reject oversized request bodies", async () => {
