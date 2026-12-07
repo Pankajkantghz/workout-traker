@@ -45,3 +45,8 @@ coverage/
 .env
 .env.*
 pnpm-lock.yaml
+
+.env
+.env.test
+!.env.example
+!.env.test.example
