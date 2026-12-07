@@ -1,10 +1,6 @@
 import { Pool } from "pg";
-import { config } from "./index";
-import { logger } from "./logger";
-
-if (!config.databaseURL) {
-  throw new Error("DATABASE_URL is required to initialize the PostgreSQL pool");
-}
+import { config } from "../../config";
+import { logger } from "../../config/logger";
 
 export const pool = new Pool({
   connectionString: config.databaseURL,

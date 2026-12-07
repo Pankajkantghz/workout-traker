@@ -5,7 +5,7 @@ import createHttpError from "http-errors";
 
 import { logger } from "./config/logger";
 import { config } from "./config/index";
-import usersRouter from "./features/users/user.routes";
+
 
 const app: Express = express();
 
@@ -30,7 +30,7 @@ app.get("/health", (_req, res) => {
 });
 
 // Routes
-app.use(`${config.apiPrefix}/users`, usersRouter);
+// app.use(`${config.apiPrefix}/users`,);
 
 // 404 handler
 

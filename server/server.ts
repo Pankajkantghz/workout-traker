@@ -1,7 +1,7 @@
 import app from "./src/app";
 import { config } from "./src/config";
 import { logger } from "./src/config/logger";
-import { pool } from "./src/config/db";
+import { pool } from "./src/shared/database/pool";
 
 let server: ReturnType<typeof app.listen> | undefined;
 
