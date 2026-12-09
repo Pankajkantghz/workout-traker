@@ -11,6 +11,7 @@ import { apiRateLimiter } from "./shared/middleware/rate-limiter";
 import { sendSuccess } from "./shared/utils/api-response";
 import swaggerUi from "swagger-ui-express";
 import { openApiSpec } from "./docs/openapi";
+import authRouter from "./features/auth/auth.routes";
 const app: Express = express();
 
 // Request logging
@@ -45,11 +46,7 @@ app.get(`${config.apiPrefix}/health`, (_req, res) => {
 });
 
 // API documentation
-app.use(
-  `${config.apiPrefix}/docs`,
-  swaggerUi.serve,
-  swaggerUi.setup(openApiSpec),
-);
+app.use(`${config.apiPrefix}/docs`, swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 // Raw OpenAPI specification
 app.get(`${config.apiPrefix}/docs.json`, (_req, res) => {
@@ -60,6 +57,7 @@ app.get(`${config.apiPrefix}/docs.json`, (_req, res) => {
 app.use(config.apiPrefix, apiRateLimiter);
 
 // Feature routes
+app.use(`${config.apiPrefix}/auth`, authRouter);
 
 // 404 handler
 app.use((_req, _res, next) => {
