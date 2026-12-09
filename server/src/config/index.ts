@@ -14,6 +14,11 @@ const _config = {
   apiPrefix: env.API_PREFIX,
   logLevel: env.LOG_LEVEL,
   corsOrigin: env.CORS_ORIGIN,
+  jwtSecret: env.JWT_SECRET,
+  jwtAccessExpiresIn: env.JWT_ACCESS_EXPIRES_IN,
+  refreshTokenExpiresIn: env.REFRESH_TOKEN_EXPIRES_IN,
+  jwtIssuer: env.JWT_ISSUER,
+  jwtAudience: env.JWT_AUDIENCE,
 };
 
 export const config = Object.freeze(_config);
