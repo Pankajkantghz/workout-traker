@@ -24,3 +24,15 @@ export const signupSchema = z.object({
       "Password must contain at least one special character",
     ),
 });
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(255)),
+
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .refine(
+      (password) => Buffer.byteLength(password, "utf8") <= 72,
+      "Password must not exceed 72 bytes",
+    ),
+});
