@@ -24,7 +24,9 @@ describe("Auth Service - Signup", () => {
     vi.resetAllMocks();
 
     vi.mocked(findUserByEmail).mockResolvedValue(null);
-    vi.mocked(bcrypt.hash).mockResolvedValue("hashed-password");
+    vi.mocked(bcrypt.hash as (password: string, salt: number) => Promise<string>).mockResolvedValue(
+      "hashed-password",
+    );
     vi.mocked(createUser).mockResolvedValue(user);
   });
 
